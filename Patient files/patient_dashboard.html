@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Dashboard · HealoDoc</title>
+  <link rel="icon" href="healodoc_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="patient_dashboard.css" />
+  <script>
+    /* Apply saved preferences before first paint. Same keys as every HealoDoc page:
+         healodoc:theme            -> "light" | "dark"
+         healodoc:hideThemeToggle  -> true | false   (set in Settings → Preferences) */
+    (function () {
+      var d = document.documentElement, t = null, h = false;
+      try { t = JSON.parse(localStorage.getItem("healodoc:theme")); } catch (e) {}
+      try { h = JSON.parse(localStorage.getItem("healodoc:hideThemeToggle")) === true; } catch (e) {}
+      if (t !== "dark" && t !== "light") t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      d.setAttribute("data-theme", t);
+      if (h) d.setAttribute("data-hide-theme-toggle", "");
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ================= ICON SPRITE (one consistent 24px stroke set) ================= -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></symbol>
+      <symbol id="i-calendar-plus" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 13v5M9.5 15.5h5"/></symbol>
+      <symbol id="i-calendar-check" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M9 15l2 2 4-4"/></symbol>
+      <symbol id="i-calendar-x" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M10 13.5l4 4M14 13.5l-4 4"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+      <symbol id="i-pill" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m8.5 8.5 7 7"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="2.5"/><path d="M9 3.5v17"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="i-chevron-up-down" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+      <symbol id="i-stethoscope" viewBox="0 0 24 24"><path d="M5 3v5a5 5 0 0 0 10 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+      <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 3a3 3 0 0 0-3 3 3 3 0 0 0-2.5 4.5A3.5 3.5 0 0 0 5.5 17a3 3 0 0 0 4 3.5V3z"/><path d="M14.5 3a3 3 0 0 1 3 3 3 3 0 0 1 2.5 4.5 3.5 3.5 0 0 1-1.5 6.5 3 3 0 0 1-4 3.5V3z"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+      <symbol id="i-baby" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"/><path d="M12 3c-1 1.5-.5 3 1 3"/></symbol>
+      <symbol id="i-bone" viewBox="0 0 24 24"><path d="M17 10c.7-.7 2.3-.5 3-1.5a2.1 2.1 0 0 0-3-3 2.1 2.1 0 0 0-3-3c-1 .7-.8 2.3-1.5 3L7 11c-.7.7-2.3.5-3 1.5a2.1 2.1 0 0 0 3 3 2.1 2.1 0 0 0 3 3c1-.7.8-2.3 1.5-3z"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+      <symbol id="i-pushpin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+      <symbol id="i-calendar-clock" viewBox="0 0 24 24"><path d="M21 10V7a2.5 2.5 0 0 0-2.5-2.5h-13A2.5 2.5 0 0 0 3 7v11.5A2.5 2.5 0 0 0 5.5 21H10"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="17" cy="17" r="4.5"/><path d="M17 15v2l1.3 1"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+      <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 9h6M9 15h6"/></symbol>
+      <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></symbol>
+      <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+      <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app" id="app">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar__brand">
+        <img src="healodoc_logo.png" alt="HealoDoc" class="brand__logo" width="202" height="55" />
+        <button class="icon-btn sidebar__close" id="sidebarClose" aria-label="Close menu">
+          <svg class="ic"><use href="#i-x"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav">
+        <p class="nav__label">Menu</p>
+        <a href="#" class="nav__item is-active" aria-current="page" data-tip="Dashboard">
+          <svg class="ic"><use href="#i-home"/></svg><span class="nav__text">Dashboard</span>
+        </a>
+        <a href="../Find doctors/find_doctors.html" class="nav__item" data-tip="Find Doctors">
+          <svg class="ic"><use href="#i-search"/></svg><span class="nav__text">Find Doctors</span>
+        </a>
+        <a href="../Appointments/appointments.html" class="nav__item" data-tip="Appointments">
+          <svg class="ic"><use href="#i-calendar"/></svg><span class="nav__text">Appointments</span>
+        </a>
+        <a href="../Prescriptions/prescriptions.html" class="nav__item" data-tip="Prescriptions">
+          <svg class="ic"><use href="#i-file"/></svg><span class="nav__text">Prescriptions</span>
+        </a>
+        <!-- Pages not built yet use href="#": replace with the real page paths -->
+        <a href="../Notifications/notifications.html" class="nav__item" data-tip="Notifications">
+          <svg class="ic"><use href="#i-bell"/></svg><span class="nav__text">Notifications</span>
+          <span class="nav__badge" data-unread-count>2</span>
+        </a>
+
+        <p class="nav__label">Account</p>
+        <a href="../Settings/settings.html" class="nav__item" data-tip="Settings">
+          <svg class="ic"><use href="#i-settings"/></svg><span class="nav__text">Settings</span>
+        </a>
+        <button class="nav__item nav__item--logout" data-action="logout" data-tip="Logout">
+          <svg class="ic"><use href="#i-logout"/></svg><span class="nav__text">Logout</span>
+        </button>
+      </nav>
+
+      <!-- Profile card (opens a small account menu) -->
+      <div class="sidebar__footer">
+        <button class="profile-card" id="profileToggle" aria-haspopup="menu" aria-expanded="false" data-tip="Safayet Islam">
+          <span class="avatar avatar--md" data-initials aria-hidden="true">SI</span>
+          <span class="profile-card__text">
+            <span class="profile-card__name" data-profile-name>Safayet Islam</span>
+            <span class="profile-card__email">sicseuiu@gmail.com</span>
+          </span>
+          <svg class="ic ic--sm profile-card__chev"><use href="#i-chevron-up-down"/></svg>
+        </button>
+        <div class="dropdown dropdown--profile" id="profileMenu" role="menu" hidden>
+          <a href="../Patient profile/patient_profile.html" class="dropdown__item is-current" role="menuitem" aria-current="page"><svg class="ic ic--sm"><use href="#i-user"/></svg>My Profile</a>
+          <a href="../Settings/settings.html" class="dropdown__item" role="menuitem"><svg class="ic ic--sm"><use href="#i-settings"/></svg>Settings</a>
+          <hr class="dropdown__sep" />
+          <button class="dropdown__item dropdown__item--danger" role="menuitem" data-action="logout"><svg class="ic ic--sm"><use href="#i-logout"/></svg>Log out</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar__left">
+          <button class="icon-btn topbar__menu" id="menuToggle" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+            <svg class="ic"><use href="#i-menu"/></svg>
+          </button>
+          <button class="icon-btn topbar__collapse" id="collapseToggle" aria-label="Collapse sidebar" aria-pressed="false">
+            <svg class="ic"><use href="#i-sidebar"/></svg>
+          </button>
+          <div class="topbar__titles">
+            <h1 class="topbar__title">Patient Dashboard</h1>
+            <p class="topbar__subtitle">Manage your profile &amp; activities</p>
+          </div>
+        </div>
+
+        <div class="topbar__right">
+          <!-- Pinned appointment (shown after "Pin to top bar") -->
+          <div class="pinned" id="pinned" hidden>
+            <button class="pinned__main" id="pinnedOpen" aria-describedby="pinnedState">
+              <span class="pinned__icon"><svg class="ic ic--sm"><use href="#i-pushpin"/></svg></span>
+              <span class="pinned__text">
+                <span class="pinned__state" id="pinnedState">Pinned</span>
+                <span class="pinned__when" id="pinnedWhen"></span>
+              </span>
+            </button>
+            <button class="pinned__close" id="pinnedClose" data-action="unpin" aria-label="Unpin appointment">
+              <svg class="ic ic--xs"><use href="#i-x"/></svg>
+            </button>
+          </div>
+
+          <span class="topbar__date" id="todayLabel"></span>
+
+          <!-- Theme toggle: can be hidden in Settings → Preferences (theming keeps working) -->
+          <button class="icon-btn icon-btn--bordered theme-toggle" id="themeToggle" aria-label="Switch to dark mode" title="Switch theme">
+            <svg class="ic theme-toggle__moon"><use href="#i-moon"/></svg>
+            <svg class="ic theme-toggle__sun"><use href="#i-sun"/></svg>
+          </button>
+          <div class="notif-wrap">
+            <button class="icon-btn icon-btn--bordered" id="notifToggle" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
+              <svg class="ic"><use href="#i-bell"/></svg>
+              <span class="dot-badge" data-unread-count>2</span>
+            </button>
+            <div class="dropdown dropdown--notif" id="notifMenu" hidden>
+              <div class="dropdown__head">
+                <strong>Notifications</strong>
+                <button class="link-btn" data-action="mark-all-read">Mark all as read</button>
+              </div>
+              <ul class="notif-list" id="notifList"></ul>
+              <a href="#" class="dropdown__foot">View all notifications</a>
+            </div>
+          </div>
+          <div class="photo-wrap">
+            <button class="avatar avatar--sm topbar__avatar" id="photoToggle" data-initials aria-haspopup="menu" aria-expanded="false" aria-label="Profile photo options">SI</button>
+            <div class="dropdown dropdown--photo" id="photoMenu" role="menu" hidden>
+              <button class="dropdown__item" role="menuitem" data-action="pick-photo">
+                <svg class="ic ic--sm"><use href="#i-camera"/></svg><span data-photo-label>Add photo</span>
+              </button>
+              <button class="dropdown__item dropdown__item--danger" role="menuitem" data-action="remove-photo" hidden>
+                <svg class="ic ic--sm"><use href="#i-trash"/></svg>Remove photo
+              </button>
+            </div>
+            <input type="file" id="photoInput" accept="image/*" hidden />
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- ===== 1. Overview stats (numbers are computed in patient_dashboard.js) ===== -->
+        <section class="stats" aria-label="Overview">
+          <a class="stat" href="../Appointments/appointments.html#tab=upcoming" data-stat="upcoming" style="--accent:var(--blue);--accent-bg:var(--blue-bg)">
+            <span class="stat__icon"><svg class="ic"><use href="#i-calendar-clock"/></svg></span>
+            <div class="stat__body">
+              <p class="stat__label">Upcoming Appointments</p>
+              <p class="stat__value"><span data-stat-value>0</span> <span class="chip chip--blue">Upcoming</span></p>
+              <p class="stat__meta" data-stat-meta>&nbsp;</p>
+            </div>
+          </a>
+          <a class="stat" href="../Appointments/appointments.html#tab=completed" data-stat="completed" style="--accent:var(--green);--accent-bg:var(--green-bg)">
+            <span class="stat__icon"><svg class="ic"><use href="#i-calendar-check"/></svg></span>
+            <div class="stat__body">
+              <p class="stat__label">Completed Appointments</p>
+              <p class="stat__value"><span data-stat-value>0</span> <span class="chip chip--green">Completed</span></p>
+              <p class="stat__meta" data-stat-meta>&nbsp;</p>
+            </div>
+          </a>
+          <a class="stat" href="../Appointments/appointments.html#tab=all" data-stat="doctors" style="--accent:var(--violet);--accent-bg:var(--violet-bg)">
+            <span class="stat__icon"><svg class="ic"><use href="#i-users"/></svg></span>
+            <div class="stat__body">
+              <p class="stat__label">Total Doctors Appointed</p>
+              <p class="stat__value"><span data-stat-value>0</span> <span class="chip chip--violet">Doctors</span></p>
+              <p class="stat__meta" data-stat-meta>&nbsp;</p>
+            </div>
+          </a>
+          <a class="stat" href="../Prescriptions/prescriptions.html" data-stat="prescriptions" style="--accent:var(--amber);--accent-bg:var(--amber-bg)">
+            <span class="stat__icon"><svg class="ic"><use href="#i-file"/></svg></span>
+            <div class="stat__body">
+              <p class="stat__label">Total Prescriptions</p>
+              <p class="stat__value"><span data-stat-value>0</span> <span class="chip chip--amber">Prescriptions</span></p>
+              <p class="stat__meta" data-stat-meta>&nbsp;</p>
+            </div>
+          </a>
+        </section>
+
+        <!-- ===== 2. Welcome + symptom search ===== -->
+        <section class="hero" aria-labelledby="heroTitle">
+          <div class="hero__main">
+            <p class="hero__greeting"><span id="greeting">Hello</span>, <span data-first-name>Safayet</span></p>
+            <h2 class="hero__title" id="heroTitle">How are you feeling today?</h2>
+            <p class="hero__text">Describe your symptoms and we'll recommend the right specialist.</p>
+
+            <form class="search" id="symptomForm" autocomplete="off">
+              <label class="sr-only" for="symptomInput">Describe your symptoms</label>
+              <svg class="ic search__ic"><use href="#i-stethoscope"/></svg>
+              <input id="symptomInput" class="search__input" type="text"
+                     placeholder="e.g. chest pain, headache, skin rash, hyperopia, myopia, anxiety, astigmatism…" />
+              <button type="submit" class="btn btn--primary search__btn">
+                <svg class="ic ic--sm"><use href="#i-search"/></svg><span>Search</span>
+              </button>
+            </form>
+
+            <div class="hero__row">
+              <div class="suggest" aria-label="Common symptoms">
+                <span class="suggest__label">Common:</span>
+                <button class="suggest__chip" data-symptom="Headache">Headache</button>
+                <button class="suggest__chip" data-symptom="Chest pain">Chest pain</button>
+                <button class="suggest__chip" data-symptom="Skin rash">Skin rash</button>
+                <button class="suggest__chip" data-symptom="Anxiety">Anxiety</button>
+                <button class="suggest__chip" data-symptom="Blurry vision">Blurry vision</button>
+              </div>
+              <a href="../Find doctors/find_doctors.html" class="hero__link">
+                Browse all doctors<svg class="ic ic--sm"><use href="#i-arrow-right"/></svg>
+              </a>
+            </div>
+
+            <div class="result" id="symptomResult" hidden aria-live="polite"></div>
+          </div>
+          <div class="hero__art" aria-hidden="true">
+            <span class="hero__cross"></span>
+          </div>
+        </section>
+
+        <!-- ===== 3. Main grid ===== -->
+        <div class="grid">
+
+          <!-- Left column -->
+          <div class="grid__main">
+
+            <!-- Upcoming appointment -->
+            <section class="card" aria-labelledby="apptTitle">
+              <header class="card__head">
+                <div>
+                  <h3 class="card__title" id="apptTitle">Upcoming Appointment</h3>
+                  <p class="card__sub" id="apptSub">Your next confirmed visit</p>
+                </div>
+                <a href="../Appointments/appointments.html#tab=upcoming" class="card__link" id="apptViewAll">View all<svg class="ic ic--xs"><use href="#i-arrow-right"/></svg></a>
+              </header>
+
+              <!-- Soonest upcoming appointment, or the empty state (rendered by JS) -->
+              <div id="apptSlot"></div>
+            </section>
+
+            <!-- Recent prescription -->
+            <section class="card" aria-labelledby="rxTitle">
+              <header class="card__head">
+                <div>
+                  <h3 class="card__title" id="rxTitle">Recent Prescription</h3>
+                  <p class="card__sub" id="rxSub">Latest prescription from your doctor</p>
+                </div>
+                <a href="../Prescriptions/prescriptions.html" class="card__link" id="rxViewAll">View all<svg class="ic ic--xs"><use href="#i-arrow-right"/></svg></a>
+              </header>
+
+              <!-- Most recent prescription, or the empty state (rendered by JS) -->
+              <div id="rxSlot"></div>
+            </section>
+          </div>
+
+          <!-- Right column -->
+          <aside class="grid__side">
+
+            <!-- Quick actions -->
+            <section class="card" aria-labelledby="qaTitle">
+              <header class="card__head">
+                <div>
+                  <h3 class="card__title" id="qaTitle">Quick Actions</h3>
+                  <p class="card__sub">Shortcuts to common tasks</p>
+                </div>
+              </header>
+              <div class="quick">
+                <a href="../Find doctors/find_doctors.html" class="quick__item" style="--accent:var(--blue);--accent-bg:var(--blue-bg)">
+                  <span class="quick__icon"><svg class="ic"><use href="#i-stethoscope"/></svg></span>
+                  <span class="quick__label">Find Doctors</span>
+                </a>
+                <a href="../Appointments/appointments.html" class="quick__item" style="--accent:var(--green);--accent-bg:var(--green-bg)">
+                  <span class="quick__icon"><svg class="ic"><use href="#i-calendar-check"/></svg></span>
+                  <span class="quick__label">Appointments</span>
+                </a>
+                <a href="../Prescriptions/prescriptions.html" class="quick__item" style="--accent:var(--amber);--accent-bg:var(--amber-bg)">
+                  <span class="quick__icon"><svg class="ic"><use href="#i-file"/></svg></span>
+                  <span class="quick__label">Prescriptions</span>
+                </a>
+                <button class="quick__item" style="--accent:var(--violet);--accent-bg:var(--violet-bg)" data-action="open-profile">
+                  <span class="quick__icon"><svg class="ic"><use href="#i-user"/></svg></span>
+                  <span class="quick__label">My Profile</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Specialist categories -->
+            <section class="card" aria-labelledby="catTitle">
+              <header class="card__head">
+                <div>
+                  <h3 class="card__title" id="catTitle">Specialist Categories</h3>
+                  <p class="card__sub">Find care by specialty</p>
+                </div>
+                <a href="../Find doctors/find_doctors.html" class="card__link">Browse all<svg class="ic ic--xs"><use href="#i-arrow-right"/></svg></a>
+              </header>
+              <div class="cats" id="categoryList"><!-- rendered by JS --></div>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= MODAL ================= -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal__head">
+        <h3 class="modal__title" id="modalTitle"></h3>
+        <button class="icon-btn" data-close-modal aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="modal__body" id="modalBody"></div>
+      <footer class="modal__foot" id="modalFoot"></footer>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- jsPDF builds the prescription PDF in the browser (same library as the Prescriptions page) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="patient_dashboard.js"></script>
+</body>
+</html>
