@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications · HealoDoc</title>
+  <link rel="icon" href="../Patiend dashboard/healodoc_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="notifications.css" />
+  <script>
+    /* Apply the saved (or system) theme, and the "hide top-bar toggle" choice,
+       before first paint. Same keys as every HealoDoc page:
+         healodoc:theme            -> "light" | "dark"
+         healodoc:hideThemeToggle  -> true | false   (set in Settings → Preferences) */
+    (function () {
+      var d = document.documentElement, t = null, h = false;
+      try { t = JSON.parse(localStorage.getItem("healodoc:theme")); } catch (e) {}
+      try { h = JSON.parse(localStorage.getItem("healodoc:hideThemeToggle")) === true; } catch (e) {}
+      if (t !== "dark" && t !== "light") t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      d.setAttribute("data-theme", t);
+      if (h) d.setAttribute("data-hide-theme-toggle", "");
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ================= ICON SPRITE (Dashboard set + notification icons) ================= -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <defs>
+      <!-- Shared with the Dashboard -->
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></symbol>
+      <symbol id="i-calendar-plus" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 13v5M9.5 15.5h5"/></symbol>
+      <symbol id="i-calendar-check" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M9 15l2 2 4-4"/></symbol>
+      <symbol id="i-calendar-x" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M10 13.5l4 4M14 13.5l-4 4"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="2.5"/><path d="M9 3.5v17"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-chevron-up-down" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+      <symbol id="i-stethoscope" viewBox="0 0 24 24"><path d="M5 3v5a5 5 0 0 0 10 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+      <symbol id="i-pushpin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></symbol>
+
+      <!-- Notification icons -->
+      <symbol id="i-calendar-clock" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="15.2" r="3.3"/><path d="M12 13.6v1.8l1.2.8"/></symbol>
+      <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6 8.5-6"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+      <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2l-5.8 5.8a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.3-.4-.4-2.3z"/></symbol>
+      <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l7 4.5v-13L7 10H4a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6M8 14l1 6"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2h.01"/></symbol>
+      <symbol id="i-dots" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></symbol>
+      <symbol id="i-check-double" viewBox="0 0 24 24"><path d="M2 12.5 6.5 17 15 8.5M11 16l1 1 9.5-9.5"/></symbol>
+      <symbol id="i-circle-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M8.7 3.6A6 6 0 0 1 18 8c0 3 .5 5 1.2 6.3M6 8c0 7-3 8.5-3 8.5h13.5M10 20.5a2.2 2.2 0 0 0 4 0M3 3l18 18"/></symbol>
+      <!-- Sub-logos added for notification scenarios -->
+      <symbol id="i-shield-alert" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="M12 8.5v4M12 15.8h.01"/></symbol>
+      <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M10 9.5h4M9.5 12h5M10 14.5h4"/></symbol>
+      <symbol id="i-calendar-sync" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M15 13.6a3.2 3.2 0 0 0-5.7.6M9 17.4a3.2 3.2 0 0 0 5.7-.6M15.2 12v1.8h-1.8M8.8 19v-1.8h1.8"/></symbol>
+      <symbol id="i-chat-alert" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4.5M12 15.6h.01"/></symbol>
+      <symbol id="i-file-x" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M10 12.5l4 4M14 12.5l-4 4"/></symbol>
+      <symbol id="i-file-down" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/></symbol>
+      <symbol id="i-search-x" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M9 9l4 4M13 9l-4 4"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app" id="app">
+
+    <!-- ================= SIDEBAR (same as the Dashboard) ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar__brand">
+        <img src="../Patiend dashboard/healodoc_logo.png" alt="HealoDoc" class="brand__logo" width="202" height="55" />
+        <button class="icon-btn sidebar__close" id="sidebarClose" aria-label="Close menu">
+          <svg class="ic"><use href="#i-x"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav">
+        <p class="nav__label">Menu</p>
+        <a href="../Patiend dashboard/patient_dashboard.html" class="nav__item" data-tip="Dashboard">
+          <svg class="ic"><use href="#i-home"/></svg><span class="nav__text">Dashboard</span>
+        </a>
+        <a href="../Find doctors/find_doctors.html" class="nav__item" data-tip="Find Doctors">
+          <svg class="ic"><use href="#i-search"/></svg><span class="nav__text">Find Doctors</span>
+        </a>
+        <!-- Pages not built yet use href="#": replace with the real page paths -->
+        <a href="../Appointments/appointments.html" class="nav__item" data-tip="Appointments">
+          <svg class="ic"><use href="#i-calendar"/></svg><span class="nav__text">Appointments</span>
+        </a>
+        <a href="../Prescriptions/prescriptions.html" class="nav__item" data-tip="Prescriptions">
+          <svg class="ic"><use href="#i-file"/></svg><span class="nav__text">Prescriptions</span>
+        </a>
+        <a href="notifications.html" class="nav__item is-active" aria-current="page" data-tip="Notifications">
+          <svg class="ic"><use href="#i-bell"/></svg><span class="nav__text">Notifications</span>
+          <span class="nav__badge" data-unread-count></span>
+        </a>
+
+        <p class="nav__label">Account</p>
+        <a href="../Settings/settings.html" class="nav__item" data-tip="Settings">
+          <svg class="ic"><use href="#i-settings"/></svg><span class="nav__text">Settings</span>
+        </a>
+        <button class="nav__item nav__item--logout" data-action="logout" data-tip="Logout">
+          <svg class="ic"><use href="#i-logout"/></svg><span class="nav__text">Logout</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <button class="profile-card" id="profileToggle" aria-haspopup="menu" aria-expanded="false" data-tip="Safayet Islam">
+          <span class="avatar avatar--md" data-initials aria-hidden="true">SI</span>
+          <span class="profile-card__text">
+            <span class="profile-card__name" data-profile-name>Safayet Islam</span>
+            <span class="profile-card__email">sicseuiu@gmail.com</span>
+          </span>
+          <svg class="ic ic--sm profile-card__chev"><use href="#i-chevron-up-down"/></svg>
+        </button>
+        <div class="dropdown dropdown--profile" id="profileMenu" role="menu" hidden>
+          <a class="dropdown__item" role="menuitem" href="../Patient profile/patient_profile.html"><svg class="ic ic--sm"><use href="#i-user"/></svg>My Profile</a>
+          <a href="../Settings/settings.html" class="dropdown__item" role="menuitem"><svg class="ic ic--sm"><use href="#i-settings"/></svg>Settings</a>
+          <hr class="dropdown__sep" />
+          <button class="dropdown__item dropdown__item--danger" role="menuitem" data-action="logout"><svg class="ic ic--sm"><use href="#i-logout"/></svg>Log out</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar__left">
+          <button class="icon-btn topbar__menu" id="menuToggle" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+            <svg class="ic"><use href="#i-menu"/></svg>
+          </button>
+          <button class="icon-btn topbar__collapse" id="collapseToggle" aria-label="Collapse sidebar" aria-pressed="false">
+            <svg class="ic"><use href="#i-sidebar"/></svg>
+          </button>
+          <div class="topbar__titles">
+            <h1 class="topbar__title">Notifications</h1>
+            <p class="topbar__subtitle">Alerts, appointment updates &amp; account activity</p>
+          </div>
+        </div>
+
+        <div class="topbar__right">
+          <!-- Pinned appointment (pinned from the Dashboard) -->
+          <div class="pinned" id="pinned" hidden>
+            <a class="pinned__main" href="../Patiend dashboard/patient_dashboard.html" aria-describedby="pinnedState">
+              <span class="pinned__icon"><svg class="ic ic--sm"><use href="#i-pushpin"/></svg></span>
+              <span class="pinned__text">
+                <span class="pinned__state" id="pinnedState">Pinned</span>
+                <span class="pinned__when" id="pinnedWhen"></span>
+              </span>
+            </a>
+            <button class="pinned__close" data-action="unpin" aria-label="Unpin appointment">
+              <svg class="ic ic--xs"><use href="#i-x"/></svg>
+            </button>
+          </div>
+
+          <span class="topbar__date" id="todayLabel"></span>
+
+          <!-- Theme toggle: can be hidden in Settings → Preferences -->
+          <button class="icon-btn icon-btn--bordered theme-toggle" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false">
+            <svg class="ic theme-toggle__moon"><use href="#i-moon"/></svg>
+            <svg class="ic theme-toggle__sun"><use href="#i-sun"/></svg>
+          </button>
+
+          <div class="notif-wrap">
+            <button class="icon-btn icon-btn--bordered" id="notifToggle" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
+              <svg class="ic"><use href="#i-bell"/></svg>
+              <span class="dot-badge" data-unread-count></span>
+            </button>
+            <div class="dropdown dropdown--notif" id="notifMenu" hidden>
+              <div class="dropdown__head">
+                <strong>Notifications</strong>
+                <button class="link-btn" data-action="mark-all-read">Mark all as read</button>
+              </div>
+              <ul class="notif-list" id="bellList"></ul>
+              <button class="dropdown__foot" data-action="scroll-to-list">View all notifications</button>
+            </div>
+          </div>
+          <div class="photo-wrap">
+            <button class="avatar avatar--sm topbar__avatar" id="photoToggle" data-initials aria-haspopup="menu" aria-expanded="false" aria-label="Profile photo options">SI</button>
+            <div class="dropdown dropdown--photo" id="photoMenu" role="menu" hidden>
+              <button class="dropdown__item" role="menuitem" data-action="pick-photo">
+                <svg class="ic ic--sm"><use href="#i-camera"/></svg><span data-photo-label>Add photo</span>
+              </button>
+              <button class="dropdown__item dropdown__item--danger" role="menuitem" data-action="remove-photo" hidden>
+                <svg class="ic ic--sm"><use href="#i-trash"/></svg>Remove photo
+              </button>
+            </div>
+            <input type="file" id="photoInput" accept="image/*" hidden />
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- ===== Page header ===== -->
+        <section class="card page-head" aria-labelledby="pageTitle">
+          <div class="page-head__main">
+            <span class="page-head__icon" aria-hidden="true"><svg class="ic"><use href="#i-bell"/></svg></span>
+            <div class="page-head__text">
+              <h2 class="page-head__title" id="pageTitle">Notifications</h2>
+              <p class="page-head__sub">Stay updated with your HealoDoc activities.</p>
+              <p class="page-head__counts" aria-live="polite">
+                <span class="count-pill"><strong data-total-count>0</strong> Notifications</span>
+                <span class="count-pill count-pill--unread"><span class="count-pill__dot" aria-hidden="true"></span><strong data-unread-total>0</strong> Unread</span>
+              </p>
+            </div>
+          </div>
+          <button class="btn btn--primary" id="markAllBtn" data-action="mark-all-read">
+            <svg class="ic ic--sm"><use href="#i-check-double"/></svg>Mark All as Read
+          </button>
+        </section>
+
+        <!-- ===== Notification center ===== -->
+        <section class="card ncenter" id="notifCenter" aria-label="Notification list">
+
+          <!-- Search, read status, sort -->
+          <div class="toolbar">
+            <div class="nsearch">
+              <svg class="ic ic--sm nsearch__ic"><use href="#i-search"/></svg>
+              <label class="sr-only" for="notifSearch">Search notifications</label>
+              <input type="search" id="notifSearch" class="nsearch__input" placeholder="Search by title, message or type…" autocomplete="off" />
+              <button class="nsearch__clear" id="searchClear" aria-label="Clear search" hidden><svg class="ic ic--xs"><use href="#i-x"/></svg></button>
+              <kbd class="kbd" aria-hidden="true">/</kbd>
+            </div>
+
+            <div class="toolbar__row">
+              <div class="segmented" role="group" aria-label="Filter by read status">
+                <button data-status="all" aria-pressed="true">All <span class="segmented__count" data-status-count="all"></span></button>
+                <button data-status="unread" aria-pressed="false">Unread <span class="segmented__count" data-status-count="unread"></span></button>
+                <button data-status="read" aria-pressed="false">Read <span class="segmented__count" data-status-count="read"></span></button>
+              </div>
+
+              <label class="select">
+                <svg class="ic ic--sm"><use href="#i-sort"/></svg>
+                <span class="sr-only">Sort notifications</span>
+                <select id="sortSelect">
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                </select>
+                <svg class="ic ic--xs select__chev"><use href="#i-chevron-down"/></svg>
+              </label>
+            </div>
+          </div>
+
+          <div class="results">
+            <p class="results__text" id="resultsText" aria-live="polite"></p>
+            <button class="link-btn" id="clearFilters" data-action="clear-filters" hidden>Clear filters</button>
+          </div>
+
+          <!-- Rendered by notifications.js -->
+          <div class="feed" id="notifFeed"></div>
+
+          <div class="more" id="loadMoreWrap" hidden>
+            <div class="more__progress" aria-hidden="true"><span id="loadMoreBar"></span></div>
+            <p class="more__text" id="loadMoreText"></p>
+            <button class="btn btn--outline" data-action="load-more">
+              <svg class="ic ic--sm"><use href="#i-chevron-down"/></svg>Load More
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared menu for a single notification (moved next to the clicked item) -->
+  <div class="dropdown dropdown--item" id="itemMenu" role="menu" hidden></div>
+
+  <!-- ================= MODAL ================= -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal__head">
+        <h3 class="modal__title" id="modalTitle"></h3>
+        <button class="icon-btn" data-close-modal aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="modal__body" id="modalBody"></div>
+      <footer class="modal__foot" id="modalFoot"></footer>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="notifications.js"></script>
+</body>
+</html>

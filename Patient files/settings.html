@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings · HealoDoc</title>
+  <link rel="icon" href="../Patiend dashboard/healodoc_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="settings.css" />
+  <script>
+    /* Apply saved preferences before first paint (no flash).
+       Same keys as every HealoDoc page:
+         healodoc:theme            -> "light" | "dark"
+         healodoc:hideThemeToggle  -> true | false */
+    (function () {
+      var d = document.documentElement, t = null, h = false;
+      try { t = JSON.parse(localStorage.getItem("healodoc:theme")); } catch (e) {}
+      try { h = JSON.parse(localStorage.getItem("healodoc:hideThemeToggle")) === true; } catch (e) {}
+      if (t !== "dark" && t !== "light") t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      d.setAttribute("data-theme", t);
+      if (h) d.setAttribute("data-hide-theme-toggle", "");
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ================= ICON SPRITE (same 24px stroke set as the dashboard) ================= -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></symbol>
+      <symbol id="i-calendar-check" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M9 15l2 2 4-4"/></symbol>
+      <symbol id="i-calendar-x" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M10 13.5l4 4M14 13.5l-4 4"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="2.5"/><path d="M9 3.5v17"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="i-chevron-up-down" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+      <symbol id="i-user-x" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 12.5-4.3"/><path d="m17 15 4 4M21 15l-4 4"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.7 17.7 0 0 1-3.1 3.9M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5z"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M16.5 6.5l2.5 2.5M14 9l2 2"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></symbol>
+      <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="2.5"/><path d="M3 9h18"/><path d="M15.5 6.25h2"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/><path d="M8 7h8M8 11h6"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app" id="app">
+
+    <!-- ================= SIDEBAR (same as the Patient Dashboard) ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar__brand">
+        <img src="../Patiend dashboard/healodoc_logo.png" alt="HealoDoc" class="brand__logo" width="202" height="55" />
+        <button class="icon-btn sidebar__close" id="sidebarClose" aria-label="Close menu">
+          <svg class="ic"><use href="#i-x"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav">
+        <p class="nav__label">Menu</p>
+        <a href="../Patiend dashboard/patient_dashboard.html" class="nav__item" data-tip="Dashboard">
+          <svg class="ic"><use href="#i-home"/></svg><span class="nav__text">Dashboard</span>
+        </a>
+        <a href="../Find doctors/find_doctors.html" class="nav__item" data-tip="Find Doctors">
+          <svg class="ic"><use href="#i-search"/></svg><span class="nav__text">Find Doctors</span>
+        </a>
+        <!-- Pages not built yet use href="#": replace with the real page paths -->
+        <a href="#" class="nav__item" data-tip="Appointments">
+          <svg class="ic"><use href="#i-calendar"/></svg><span class="nav__text">Appointments</span>
+        </a>
+        <a href="#" class="nav__item" data-tip="Prescriptions">
+          <svg class="ic"><use href="#i-file"/></svg><span class="nav__text">Prescriptions</span>
+        </a>
+        <a href="#" class="nav__item" data-tip="Notifications">
+          <svg class="ic"><use href="#i-bell"/></svg><span class="nav__text">Notifications</span>
+          <span class="nav__badge" data-unread-count>2</span>
+        </a>
+
+        <p class="nav__label">Account</p>
+        <a href="settings.html" class="nav__item is-active" aria-current="page" data-tip="Settings" data-action="go-overview">
+          <svg class="ic"><use href="#i-settings"/></svg><span class="nav__text">Settings</span>
+        </a>
+        <button class="nav__item nav__item--logout" data-action="logout" data-tip="Logout">
+          <svg class="ic"><use href="#i-logout"/></svg><span class="nav__text">Logout</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <button class="profile-card" id="profileToggle" aria-haspopup="menu" aria-expanded="false" data-tip="Safayet Islam">
+          <span class="avatar avatar--md" data-initials aria-hidden="true">SI</span>
+          <span class="profile-card__text">
+            <span class="profile-card__name" data-profile-name>Safayet Islam</span>
+            <span class="profile-card__email" data-profile-email>sicseuiu@gmail.com</span>
+          </span>
+          <svg class="ic ic--sm profile-card__chev"><use href="#i-chevron-up-down"/></svg>
+        </button>
+        <div class="dropdown dropdown--profile" id="profileMenu" role="menu" hidden>
+          <a href="../Patiend dashboard/patient_dashboard.html" class="dropdown__item" role="menuitem"><svg class="ic ic--sm"><use href="#i-user"/></svg>My Profile</a>
+          <a href="settings.html" class="dropdown__item" role="menuitem" data-action="go-overview"><svg class="ic ic--sm"><use href="#i-settings"/></svg>Settings</a>
+          <hr class="dropdown__sep" />
+          <button class="dropdown__item dropdown__item--danger" role="menuitem" data-action="logout"><svg class="ic ic--sm"><use href="#i-logout"/></svg>Log out</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar__left">
+          <button class="icon-btn topbar__menu" id="menuToggle" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+            <svg class="ic"><use href="#i-menu"/></svg>
+          </button>
+          <button class="icon-btn topbar__collapse" id="collapseToggle" aria-label="Collapse sidebar" aria-pressed="false">
+            <svg class="ic"><use href="#i-sidebar"/></svg>
+          </button>
+          <div class="topbar__titles">
+            <h1 class="topbar__title">Settings</h1>
+            <p class="topbar__subtitle" id="topbarSubtitle">Manage your account, notifications &amp; preferences</p>
+          </div>
+        </div>
+
+        <div class="topbar__right">
+          <span class="topbar__date" id="todayLabel"></span>
+
+          <!-- Theme toggle: can be hidden in Settings → Preferences -->
+          <button class="icon-btn icon-btn--bordered theme-toggle" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false">
+            <svg class="ic theme-toggle__moon"><use href="#i-moon"/></svg>
+            <svg class="ic theme-toggle__sun"><use href="#i-sun"/></svg>
+          </button>
+
+          <div class="notif-wrap">
+            <button class="icon-btn icon-btn--bordered" id="notifToggle" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
+              <svg class="ic"><use href="#i-bell"/></svg>
+              <span class="dot-badge" data-unread-count>2</span>
+            </button>
+            <div class="dropdown dropdown--notif" id="notifMenu" hidden>
+              <div class="dropdown__head">
+                <strong>Notifications</strong>
+                <button class="link-btn" data-action="mark-all-read">Mark all as read</button>
+              </div>
+              <ul class="notif-list" id="notifList"></ul>
+              <a href="#" class="dropdown__foot">View all notifications</a>
+            </div>
+          </div>
+          <div class="photo-wrap">
+            <button class="avatar avatar--sm topbar__avatar" id="photoToggle" data-initials aria-haspopup="menu" aria-expanded="false" aria-label="Profile photo options">SI</button>
+            <div class="dropdown dropdown--photo" id="photoMenu" role="menu" hidden>
+              <button class="dropdown__item" role="menuitem" data-action="pick-photo">
+                <svg class="ic ic--sm"><use href="#i-camera"/></svg><span data-photo-label>Add photo</span>
+              </button>
+              <button class="dropdown__item dropdown__item--danger" role="menuitem" data-action="remove-photo" hidden>
+                <svg class="ic ic--sm"><use href="#i-trash"/></svg>Remove photo
+              </button>
+            </div>
+            <input type="file" id="photoInput" accept="image/*" hidden />
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="content">
+
+        <!-- =====================================================
+             MAIN SETTINGS OVERVIEW
+             ===================================================== -->
+        <div class="view" id="view-overview" data-view="overview">
+
+          <!-- Account summary -->
+          <section class="card account-summary" aria-label="Your account">
+            <span class="avatar avatar--xl" data-initials aria-hidden="true">SI</span>
+            <div class="account-summary__text">
+              <h2 class="account-summary__name" data-profile-name>Safayet Islam</h2>
+              <p class="account-summary__email"><svg class="ic ic--xs"><use href="#i-mail"/></svg><span data-profile-email>sicseuiu@gmail.com</span></p>
+            </div>
+            <span class="chip chip--teal"><span class="chip__dot"></span>Patient account</span>
+          </section>
+
+          <!-- ---------- 1. Account & Security ---------- -->
+          <section class="card s-group" aria-labelledby="g-account">
+            <header class="s-group__head">
+              <span class="s-group__icon" style="--accent:var(--brand-600);--accent-bg:var(--brand-50)"><svg class="ic"><use href="#i-shield"/></svg></span>
+              <div>
+                <h2 class="s-group__title" id="g-account">Account &amp; Security</h2>
+                <p class="s-group__sub">Manage how you sign in and keep your account secure.</p>
+              </div>
+            </header>
+
+            <ul class="s-list">
+              <li>
+                <button type="button" class="s-row s-row--link" data-open="change-email">
+                  <span class="s-row__icon" style="--accent:var(--blue);--accent-bg:var(--blue-bg)"><svg class="ic"><use href="#i-mail"/></svg></span>
+                  <span class="s-row__text">
+                    <span class="s-row__title">Change Email</span>
+                    <span class="s-row__desc">Update the email address you use to sign in and receive account messages.</span>
+                  </span>
+                  <span class="s-row__value" data-profile-email>sicseuiu@gmail.com</span>
+                  <svg class="ic s-row__chev"><use href="#i-chevron-right"/></svg>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="s-row s-row--link" data-open="change-password">
+                  <span class="s-row__icon" style="--accent:var(--violet);--accent-bg:var(--violet-bg)"><svg class="ic"><use href="#i-key"/></svg></span>
+                  <span class="s-row__text">
+                    <span class="s-row__title">Change Password</span>
+                    <span class="s-row__desc">Choose a new, strong password for your HealoDoc account.</span>
+                  </span>
+                  <span class="s-row__value">••••••••</span>
+                  <svg class="ic s-row__chev"><use href="#i-chevron-right"/></svg>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="s-row s-row--link s-row--danger" data-open="delete-account">
+                  <span class="s-row__icon" style="--accent:var(--red);--accent-bg:var(--red-bg)"><svg class="ic"><use href="#i-user-x"/></svg></span>
+                  <span class="s-row__text">
+                    <span class="s-row__title">Delete Account</span>
+                    <span class="s-row__desc">Permanently close your account and remove access to your records.</span>
+                  </span>
+                  <svg class="ic s-row__chev"><use href="#i-chevron-right"/></svg>
+                </button>
+              </li>
+            </ul>
+          </section>
+
+          <!-- ---------- 2. Notifications ---------- -->
+          <section class="card s-group" aria-labelledby="g-notif">
+            <header class="s-group__head">
+              <span class="s-group__icon" style="--accent:var(--violet);--accent-bg:var(--violet-bg)"><svg class="ic"><use href="#i-bell"/></svg></span>
+              <div>
+                <h2 class="s-group__title" id="g-notif">Notifications</h2>
+                <p class="s-group__sub">Choose which notifications you receive. Changes save automatically.</p>
+              </div>
+              <span class="save-pill" id="notifSaved" role="status" aria-live="polite"></span>
+            </header>
+
+            <ul class="s-list">
+              <li class="s-row">
+                <span class="s-row__icon" style="--accent:var(--violet);--accent-bg:var(--violet-bg)"><svg class="ic"><use href="#i-calendar"/></svg></span>
+                <span class="s-row__text">
+                  <label class="s-row__title" for="prefReminders">Appointment Reminders</label>
+                  <span class="s-row__desc" id="prefRemindersDesc">When the current date matches an appointment date, you will receive a reminder notification.</span>
+                </span>
+                <span class="s-row__state" data-state-for="prefReminders"></span>
+                <span class="switch">
+                  <input type="checkbox" role="switch" id="prefReminders" data-pref="appointmentReminders" aria-describedby="prefRemindersDesc" />
+                  <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+                </span>
+              </li>
+              <li class="s-row">
+                <span class="s-row__icon" style="--accent:var(--green);--accent-bg:var(--green-bg)"><svg class="ic"><use href="#i-calendar-check"/></svg></span>
+                <span class="s-row__text">
+                  <label class="s-row__title" for="prefUpdates">Appointment Updates</label>
+                  <span class="s-row__desc" id="prefUpdatesDesc">You will receive notifications when you confirm or cancel an appointment.</span>
+                </span>
+                <span class="s-row__state" data-state-for="prefUpdates"></span>
+                <span class="switch">
+                  <input type="checkbox" role="switch" id="prefUpdates" data-pref="appointmentUpdates" aria-describedby="prefUpdatesDesc" />
+                  <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+                </span>
+              </li>
+              <li class="s-row">
+                <span class="s-row__icon" style="--accent:var(--blue);--accent-bg:var(--blue-bg)"><svg class="ic"><use href="#i-file"/></svg></span>
+                <span class="s-row__text">
+                  <label class="s-row__title" for="prefPrescriptions">Prescription Notifications</label>
+                  <span class="s-row__desc" id="prefPrescriptionsDesc">You will receive notifications when a new prescription is issued or when you download a prescription.</span>
+                </span>
+                <span class="s-row__state" data-state-for="prefPrescriptions"></span>
+                <span class="switch">
+                  <input type="checkbox" role="switch" id="prefPrescriptions" data-pref="prescriptionNotifications" aria-describedby="prefPrescriptionsDesc" />
+                  <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+                </span>
+              </li>
+            </ul>
+
+            <!-- Demo: lets you see each preference take effect -->
+            <details class="try-box">
+              <summary class="try-box__summary">
+                <span class="try-box__tag">Demo</span>
+                <span class="try-box__title">Try your notification settings</span>
+                <svg class="ic ic--sm try-box__chev"><use href="#i-chevron-right"/></svg>
+              </summary>
+              <div class="try-box__body">
+                <p class="try-box__text">These buttons create sample events on this page, so you can see which notifications appear in the bell menu with your current settings. No push notifications, SMS or emails are sent.</p>
+                <div class="try-box__actions">
+                  <button type="button" class="btn btn--outline btn--sm" data-demo="reminder"><svg class="ic ic--sm"><use href="#i-clock"/></svg>Check today's appointments</button>
+                  <button type="button" class="btn btn--outline btn--sm" data-demo="confirm"><svg class="ic ic--sm"><use href="#i-calendar-check"/></svg>Confirm a sample appointment</button>
+                  <button type="button" class="btn btn--outline btn--sm" data-demo="cancel"><svg class="ic ic--sm"><use href="#i-calendar-x"/></svg>Cancel a sample appointment</button>
+                  <button type="button" class="btn btn--outline btn--sm" data-demo="new-rx"><svg class="ic ic--sm"><use href="#i-file"/></svg>Receive a sample prescription</button>
+                  <button type="button" class="btn btn--outline btn--sm" data-demo="download-rx"><svg class="ic ic--sm"><use href="#i-download"/></svg>Download a sample prescription</button>
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <!-- ---------- 3. Preferences ---------- -->
+          <section class="card s-group" aria-labelledby="g-prefs">
+            <header class="s-group__head">
+              <span class="s-group__icon" style="--accent:var(--amber);--accent-bg:var(--amber-bg)"><svg class="ic"><use href="#i-palette"/></svg></span>
+              <div>
+                <h2 class="s-group__title" id="g-prefs">Preferences</h2>
+                <p class="s-group__sub">Personalise how HealoDoc looks in this browser.</p>
+              </div>
+              <span class="save-pill" id="prefsSaved" role="status" aria-live="polite"></span>
+            </header>
+
+            <ul class="s-list">
+              <li class="s-row s-row--wrap">
+                <span class="s-row__icon" style="--accent:var(--amber);--accent-bg:var(--amber-bg)"><svg class="ic"><use href="#i-sun"/></svg></span>
+                <span class="s-row__text">
+                  <span class="s-row__title" id="themeLabel">Dark / Light Mode</span>
+                  <span class="s-row__desc">Choose the colour theme for HealoDoc. Applies immediately.</span>
+                </span>
+                <div class="segmented" role="radiogroup" aria-labelledby="themeLabel">
+                  <label class="segmented__opt">
+                    <input type="radio" name="theme" value="light" />
+                    <span><svg class="ic ic--sm"><use href="#i-sun"/></svg>Light</span>
+                  </label>
+                  <label class="segmented__opt">
+                    <input type="radio" name="theme" value="dark" />
+                    <span><svg class="ic ic--sm"><use href="#i-moon"/></svg>Dark</span>
+                  </label>
+                </div>
+              </li>
+              <li class="s-row s-row--top">
+                <span class="s-row__icon" style="--accent:var(--brand-600);--accent-bg:var(--brand-50)"><svg class="ic"><use href="#i-layout"/></svg></span>
+                <span class="s-row__text">
+                  <label class="s-row__title" for="hideThemeToggle">Hide dark/light mode toggle from the top bar</label>
+                  <span class="s-row__desc" id="hideThemeToggleDesc">Choose whether the dark/light mode toggle button should be visible in the top navigation bar.</span>
+                  <span class="s-row__note" id="hideThemeToggleState" aria-live="polite"></span>
+                </span>
+                <span class="check">
+                  <input type="checkbox" id="hideThemeToggle" aria-describedby="hideThemeToggleDesc" />
+                  <span class="check__box" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span>
+                </span>
+              </li>
+            </ul>
+          </section>
+
+          <!-- ---------- 4. Other ---------- -->
+          <section class="card s-group" aria-labelledby="g-other">
+            <header class="s-group__head">
+              <span class="s-group__icon" style="--accent:var(--blue);--accent-bg:var(--blue-bg)"><svg class="ic"><use href="#i-grid"/></svg></span>
+              <div>
+                <h2 class="s-group__title" id="g-other">Other</h2>
+                <p class="s-group__sub">How we handle your information and the terms for using HealoDoc.</p>
+              </div>
+            </header>
+
+            <ul class="s-list">
+              <li>
+                <button type="button" class="s-row s-row--link" data-doc="privacy">
+                  <span class="s-row__icon" style="--accent:var(--brand-600);--accent-bg:var(--brand-50)"><svg class="ic"><use href="#i-shield"/></svg></span>
+                  <span class="s-row__text">
+                    <span class="s-row__title">Privacy Policy</span>
+                    <span class="s-row__desc">What information we collect, how it is used and protected, and your choices.</span>
+                  </span>
+                  <svg class="ic s-row__chev"><use href="#i-chevron-right"/></svg>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="s-row s-row--link" data-doc="terms">
+                  <span class="s-row__icon" style="--accent:var(--violet);--accent-bg:var(--violet-bg)"><svg class="ic"><use href="#i-book"/></svg></span>
+                  <span class="s-row__text">
+                    <span class="s-row__title">Terms &amp; Conditions</span>
+                    <span class="s-row__desc">The rules for using HealoDoc, booking appointments and AI symptom suggestions.</span>
+                  </span>
+                  <svg class="ic s-row__chev"><use href="#i-chevron-right"/></svg>
+                </button>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <!-- =====================================================
+             DEDICATED SECTION · CHANGE EMAIL
+             ===================================================== -->
+        <section class="view" id="view-change-email" data-view="change-email" aria-labelledby="emailTitle" hidden>
+          <button type="button" class="back-btn" data-action="go-overview"><svg class="ic ic--sm"><use href="#i-arrow-left"/></svg>Back to Settings</button>
+
+          <header class="view__head">
+            <span class="view__icon" style="--accent:var(--blue);--accent-bg:var(--blue-bg)"><svg class="ic"><use href="#i-mail"/></svg></span>
+            <div>
+              <h2 class="view__title" id="emailTitle" tabindex="-1">Change Email</h2>
+              <p class="view__sub">Your new email address is saved only after you verify it with the code we send to it.</p>
+            </div>
+          </header>
+
+          <div class="card panel">
+            <div class="current-box">
+              <span class="current-box__label">Current email</span>
+              <span class="current-box__value"><strong data-profile-email>sicseuiu@gmail.com</strong><span class="chip chip--green"><svg class="ic ic--xs"><use href="#i-check"/></svg>Verified</span></span>
+            </div>
+
+            <ol class="steps" id="emailSteps" aria-label="Progress">
+              <li class="steps__item" data-step="1"><span class="steps__num">1</span><span class="steps__text">Enter new email</span></li>
+              <li class="steps__item" data-step="2"><span class="steps__num">2</span><span class="steps__text">Verify new email</span></li>
+            </ol>
+
+            <!-- Step 1 -->
+            <form id="emailStep1" class="flow" novalidate>
+              <h3 class="flow__title">Step 1: Enter new email</h3>
+              <div class="field">
+                <label class="field__label" for="newEmail">New email address</label>
+                <div class="input-wrap">
+                  <svg class="ic ic--sm input-wrap__ic"><use href="#i-mail"/></svg>
+                  <input id="newEmail" class="input input--icon" type="email" autocomplete="email" inputmode="email"
+                         placeholder="name@example.com" maxlength="254" aria-describedby="newEmailMsg" />
+                </div>
+                <p class="field__msg" id="newEmailMsg" aria-live="polite"></p>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn--ghost" data-action="go-overview">Cancel</button>
+                <button type="submit" class="btn btn--primary" id="sendCodeBtn"><svg class="ic ic--sm"><use href="#i-send"/></svg><span>Send Verification Code</span></button>
+              </div>
+            </form>
+
+            <!-- Step 2 -->
+            <form id="emailStep2" class="flow" novalidate hidden>
+              <h3 class="flow__title">Step 2: Verify new email</h3>
+              <div class="alert alert--success" role="status">
+                <svg class="ic ic--sm"><use href="#i-check-circle"/></svg>
+                <div>A verification code has been sent to <strong id="pendingEmailText"></strong>. Enter it below to confirm the change.</div>
+              </div>
+              <div class="demo-box" role="note">
+                <span class="demo-box__tag">Demo mode</span>
+                <p>No email was actually sent: this page isn't connected to an email service. Use the sample code <code class="demo-box__code" id="demoCodeText"></code></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="verifyCode">Verification code</label>
+                <input id="verifyCode" class="input input--code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                       maxlength="6" placeholder="000000" aria-describedby="verifyCodeHint verifyCodeMsg" />
+                <p class="field__hint" id="verifyCodeHint">Enter the 6-digit code. Didn't get it? You can resend it.</p>
+                <p class="field__msg" id="verifyCodeMsg" aria-live="polite"></p>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn--ghost" data-action="email-change-address">Use a different email</button>
+                <button type="button" class="btn btn--outline" id="resendBtn"><svg class="ic ic--sm"><use href="#i-refresh"/></svg><span id="resendLabel">Resend Code</span></button>
+                <button type="submit" class="btn btn--primary" id="verifyBtn"><svg class="ic ic--sm"><use href="#i-check"/></svg><span>Verify Email</span></button>
+              </div>
+            </form>
+
+            <!-- Done -->
+            <div class="result" id="emailDone" hidden>
+              <span class="result__icon"><svg class="ic"><use href="#i-check"/></svg></span>
+              <h3 class="result__title">Email address changed</h3>
+              <p class="result__text">Your account email is now <strong id="emailDoneText"></strong>.</p>
+              <p class="result__note">Demo only: the new address is kept on this page until you reload it. Nothing was saved to a server.</p>
+              <div class="form-actions form-actions--center">
+                <button type="button" class="btn btn--primary" data-action="go-overview"><svg class="ic ic--sm"><use href="#i-arrow-left"/></svg>Back to Settings</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             DEDICATED SECTION · CHANGE PASSWORD
+             ===================================================== -->
+        <section class="view" id="view-change-password" data-view="change-password" aria-labelledby="pwTitle" hidden>
+          <button type="button" class="back-btn" data-action="go-overview"><svg class="ic ic--sm"><use href="#i-arrow-left"/></svg>Back to Settings</button>
+
+          <header class="view__head">
+            <span class="view__icon" style="--accent:var(--violet);--accent-bg:var(--violet-bg)"><svg class="ic"><use href="#i-key"/></svg></span>
+            <div>
+              <h2 class="view__title" id="pwTitle" tabindex="-1">Change Password</h2>
+              <p class="view__sub">Use a strong password that you don't use on any other website.</p>
+            </div>
+          </header>
+
+          <form class="card panel" id="passwordForm" novalidate>
+            <div class="demo-box" role="note">
+              <span class="demo-box__tag">Demo mode</span>
+              <p>The sample current password for this demo is <code class="demo-box__code" data-demo-password></code></p>
+            </div>
+
+            <div class="pw-layout">
+              <div class="pw-fields">
+                <div class="field">
+                  <label class="field__label" for="currentPw">Current password</label>
+                  <div class="input-wrap">
+                    <svg class="ic ic--sm input-wrap__ic"><use href="#i-lock"/></svg>
+                    <input id="currentPw" class="input input--icon input--toggle" type="password" autocomplete="current-password" aria-describedby="currentPwMsg" />
+                    <button type="button" class="input-wrap__btn" data-toggle-pw="currentPw" aria-label="Show password" aria-pressed="false"><svg class="ic ic--sm"><use href="#i-eye"/></svg></button>
+                  </div>
+                  <p class="field__msg" id="currentPwMsg"></p>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="newPw">New password</label>
+                  <div class="input-wrap">
+                    <svg class="ic ic--sm input-wrap__ic"><use href="#i-lock"/></svg>
+                    <input id="newPw" class="input input--icon input--toggle" type="password" autocomplete="new-password" aria-describedby="pwStrengthLabel newPwMsg" />
+                    <button type="button" class="input-wrap__btn" data-toggle-pw="newPw" aria-label="Show password" aria-pressed="false"><svg class="ic ic--sm"><use href="#i-eye"/></svg></button>
+                  </div>
+                  <div class="strength" id="pwStrength" data-level="0">
+                    <div class="strength__bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                    <p class="strength__label" id="pwStrengthLabel">Password strength: <strong>Not entered</strong></p>
+                  </div>
+                  <p class="field__msg" id="newPwMsg"></p>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="confirmPw">Confirm new password</label>
+                  <div class="input-wrap">
+                    <svg class="ic ic--sm input-wrap__ic"><use href="#i-lock"/></svg>
+                    <input id="confirmPw" class="input input--icon input--toggle" type="password" autocomplete="new-password" aria-describedby="confirmPwHint confirmPwMsg" />
+                    <button type="button" class="input-wrap__btn" data-toggle-pw="confirmPw" aria-label="Show password" aria-pressed="false"><svg class="ic ic--sm"><use href="#i-eye"/></svg></button>
+                  </div>
+                  <p class="field__hint match-hint" id="confirmPwHint" aria-live="polite"></p>
+                  <p class="field__msg" id="confirmPwMsg"></p>
+                </div>
+              </div>
+
+              <div class="reqs-box">
+                <p class="reqs-box__title">Password requirements</p>
+                <ul class="reqs" id="pwReqs">
+                  <li data-req="length"><svg class="ic"><use href="#i-check"/></svg>At least 8 characters</li>
+                  <li data-req="upper"><svg class="ic"><use href="#i-check"/></svg>One uppercase letter (A–Z)</li>
+                  <li data-req="lower"><svg class="ic"><use href="#i-check"/></svg>One lowercase letter (a–z)</li>
+                  <li data-req="number"><svg class="ic"><use href="#i-check"/></svg>One number (0–9)</li>
+                  <li data-req="symbol"><svg class="ic"><use href="#i-check"/></svg>One symbol, like ! @ # $</li>
+                  <li data-req="different"><svg class="ic"><use href="#i-check"/></svg>Different from your current password</li>
+                </ul>
+                <p class="reqs-box__tip">Tip: 12 or more characters makes a password much harder to guess.</p>
+              </div>
+            </div>
+
+            <div id="passwordStatus" class="status" role="status" aria-live="polite" hidden></div>
+
+            <div class="form-actions">
+              <p class="form-actions__note"><svg class="ic ic--xs"><use href="#i-info"/></svg>Passwords are checked on this page only and are never saved in your browser.</p>
+              <button type="button" class="btn btn--ghost" data-action="go-overview">Cancel</button>
+              <button type="submit" class="btn btn--primary" id="pwSubmit"><svg class="ic ic--sm"><use href="#i-key"/></svg><span>Change Password</span></button>
+            </div>
+          </form>
+        </section>
+
+        <!-- =====================================================
+             DEDICATED SECTION · DELETE ACCOUNT
+             ===================================================== -->
+        <section class="view" id="view-delete-account" data-view="delete-account" aria-labelledby="deleteTitle" hidden>
+          <button type="button" class="back-btn" data-action="go-overview"><svg class="ic ic--sm"><use href="#i-arrow-left"/></svg>Back to Settings</button>
+
+          <header class="view__head">
+            <span class="view__icon" style="--accent:var(--red);--accent-bg:var(--red-bg)"><svg class="ic"><use href="#i-user-x"/></svg></span>
+            <div>
+              <h2 class="view__title view__title--danger" id="deleteTitle" tabindex="-1">Delete Account</h2>
+              <p class="view__sub">Permanently close your HealoDoc account.</p>
+            </div>
+          </header>
+
+          <div class="card panel panel--danger">
+            <div id="deleteFormWrap">
+              <div class="warn">
+                <span class="warn__icon"><svg class="ic"><use href="#i-alert"/></svg></span>
+                <div>
+                  <p class="warn__title">Deleting your account is permanent</p>
+                  <p class="warn__text">Once your account is deleted, it can't be restored. You will lose access to:</p>
+                  <ul class="warn__list">
+                    <li><svg class="ic ic--xs"><use href="#i-calendar"/></svg>Your upcoming and past appointments</li>
+                    <li><svg class="ic ic--xs"><use href="#i-file"/></svg>Your prescriptions and uploaded medical records</li>
+                    <li><svg class="ic ic--xs"><use href="#i-user"/></svg>Your profile, notification settings and preferences</li>
+                  </ul>
+                </div>
+              </div>
+
+              <form id="deleteForm" class="flow flow--wide" novalidate>
+                <div class="demo-box" role="note">
+                  <span class="demo-box__tag">Demo mode</span>
+                  <p>The sample current password for this demo is <code class="demo-box__code" data-demo-password></code></p>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="deletePw">Current password</label>
+                  <div class="input-wrap">
+                    <svg class="ic ic--sm input-wrap__ic"><use href="#i-lock"/></svg>
+                    <input id="deletePw" class="input input--icon input--toggle" type="password" autocomplete="current-password" aria-describedby="deletePwMsg" />
+                    <button type="button" class="input-wrap__btn" data-toggle-pw="deletePw" aria-label="Show password" aria-pressed="false"><svg class="ic ic--sm"><use href="#i-eye"/></svg></button>
+                  </div>
+                  <p class="field__msg" id="deletePwMsg"></p>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="deleteReason">Reason for deleting your account <span class="field__opt">(optional)</span></label>
+                  <textarea id="deleteReason" class="input" rows="4" maxlength="500" placeholder="Tell us why you're leaving. Your feedback helps us improve HealoDoc." aria-describedby="deleteReasonCount"></textarea>
+                  <p class="field__hint field__hint--end" id="deleteReasonCount">0 / 500</p>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" class="btn btn--ghost" data-action="go-overview">Cancel</button>
+                  <button type="submit" class="btn btn--danger"><svg class="ic ic--sm"><use href="#i-trash"/></svg>Delete My Account</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="result result--neutral" id="deleteDone" hidden>
+              <span class="result__icon"><svg class="ic"><use href="#i-check"/></svg></span>
+              <h3 class="result__title">Account deletion request completed</h3>
+              <p class="result__text">In the live app, your account would now be deleted and you would be signed out.</p>
+              <p class="result__note">Frontend demo: nothing was deleted and no data was sent anywhere. Your sample account is unchanged.</p>
+              <div class="form-actions form-actions--center">
+                <button type="button" class="btn btn--primary" data-action="go-overview"><svg class="ic ic--sm"><use href="#i-arrow-left"/></svg>Back to Settings</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= GENERAL MODAL (delete confirmation, logout) ================= -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal__head">
+        <h3 class="modal__title" id="modalTitle"></h3>
+        <button class="icon-btn" data-close-modal aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="modal__body" id="modalBody"></div>
+      <footer class="modal__foot" id="modalFoot"></footer>
+    </div>
+  </div>
+
+  <!-- ================= DOCUMENT MODAL (Privacy Policy, Terms) ================= -->
+  <div class="modal modal--doc" id="docModal" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__dialog modal__dialog--doc" role="dialog" aria-modal="true" aria-labelledby="docTitle">
+      <header class="modal__head doc-head">
+        <span class="view__icon doc-head__icon" id="docIcon"></span>
+        <div class="doc-head__text">
+          <h3 class="modal__title" id="docTitle"></h3>
+          <p class="doc-head__meta">Last updated <span id="docDate"></span></p>
+        </div>
+        <button class="icon-btn" data-close-modal aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="modal__body doc" id="docBody" tabindex="0"></div>
+      <footer class="modal__foot">
+        <button class="btn btn--primary" data-close-modal>Close</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================= PRIVACY POLICY ================= -->
+  <template id="tpl-privacy">
+    <p class="doc__lead">This Privacy Policy explains what information HealoDoc collects from patients, how we use it, how we protect it and the choices you have. Please read it together with our Terms &amp; Conditions.</p>
+
+    <nav class="doc-toc" aria-label="Contents">
+      <p class="doc-toc__title">Contents</p>
+      <ol>
+        <li><a href="#pp-1" data-jump>Information We Collect</a></li>
+        <li><a href="#pp-2" data-jump>Personal and Account Information</a></li>
+        <li><a href="#pp-3" data-jump>Health Information and Medical Records</a></li>
+        <li><a href="#pp-4" data-jump>How We Use Your Information</a></li>
+        <li><a href="#pp-5" data-jump>How Information Is Stored and Protected</a></li>
+        <li><a href="#pp-6" data-jump>Sharing with Doctors and Authorised Personnel</a></li>
+        <li><a href="#pp-7" data-jump>Appointment and Prescription Information</a></li>
+        <li><a href="#pp-8" data-jump>Cookies and Local Storage</a></li>
+        <li><a href="#pp-9" data-jump>Data Retention</a></li>
+        <li><a href="#pp-10" data-jump>Your Rights and Account Deletion</a></li>
+        <li><a href="#pp-11" data-jump>Changes to This Policy</a></li>
+        <li><a href="#pp-12" data-jump>Contact Us About Privacy</a></li>
+      </ol>
+    </nav>
+
+    <h4 id="pp-1" tabindex="-1"><span class="num">1.</span>Information We Collect</h4>
+    <p>HealoDoc is a web-based healthcare platform that connects patients with verified doctors who consult at HealoDoc clinic branches in Bangladesh. To provide this service, we collect:</p>
+    <ul>
+      <li><strong>Information you give us</strong>, for example when you register, complete your profile, describe your symptoms, book an appointment, upload documents or rate a doctor.</li>
+      <li><strong>Information created while you use HealoDoc</strong>, such as appointment records, consultation notes and prescriptions issued by your doctor.</li>
+      <li><strong>Basic technical information</strong>, such as your browser and device type, which helps us keep the platform working and secure.</li>
+    </ul>
+
+    <h4 id="pp-2" tabindex="-1"><span class="num">2.</span>Personal and Account Information</h4>
+    <p>To create and manage your account, we may collect your name, email address, phone number, date of birth, gender and, if you choose to add one, a profile photo. Your password is used only to confirm your identity when you sign in.</p>
+    <p>Please keep your details accurate. You can change your email address and password at any time in <strong>Settings → Account &amp; Security</strong>.</p>
+
+    <h4 id="pp-3" tabindex="-1"><span class="num">3.</span>Health Information and Medical Records</h4>
+    <p>Because HealoDoc supports your healthcare, we handle health information. We treat it as especially sensitive. It may include:</p>
+    <ul>
+      <li>Symptoms you enter, including in the symptom search.</li>
+      <li>Prescriptions, test reports and other medical documents you upload to your account.</li>
+      <li>Consultation notes, diagnoses and prescriptions recorded by your doctor.</li>
+      <li>Ratings and feedback you leave after a consultation.</li>
+    </ul>
+
+    <h4 id="pp-4" tabindex="-1"><span class="num">4.</span>How We Use Your Information</h4>
+    <ul>
+      <li>To create and manage your account and sign you in.</li>
+      <li>To suggest suitable specialists based on the symptoms you describe.</li>
+      <li>To help you find doctors and book, confirm or cancel appointments.</li>
+      <li>To make your prescriptions and records available to you and to the doctor you are seeing.</li>
+      <li>To send the notifications you have turned on in Settings, along with essential account and security messages.</li>
+      <li>To respond to your questions and support requests.</li>
+      <li>To keep the platform secure, prevent misuse and meet our legal obligations.</li>
+      <li>To improve HealoDoc, using aggregated or de-identified information wherever possible.</li>
+    </ul>
+    <p>HealoDoc does not sell your personal or health information.</p>
+
+    <h4 id="pp-5" tabindex="-1"><span class="num">5.</span>How Information Is Stored and Protected</h4>
+    <p>HealoDoc is designed to protect your information: passwords are stored in hashed form rather than as plain text, information is sent over encrypted (HTTPS) connections, and access is controlled by role, so staff and doctors can see only what their role requires.</p>
+    <p>No method of storing or sending information online is completely secure, so we cannot guarantee absolute security. Please keep your password private and contact us straight away if you think someone has used your account without your permission.</p>
+
+    <h4 id="pp-6" tabindex="-1"><span class="num">6.</span>Sharing with Doctors and Authorised Personnel</h4>
+    <p>We share information only where it is needed:</p>
+    <ul>
+      <li><strong>Your doctor:</strong> a doctor can see your records only in connection with an appointment you have booked with them, so they can review your history and uploaded reports during the consultation.</li>
+      <li><strong>Authorised HealoDoc staff:</strong> clinic and administrative staff may see the information they need to manage appointments, clinics and your account.</li>
+      <li><strong>Service providers</strong> who help us run the platform, such as hosting or email delivery, who may use the information only to provide those services to us.</li>
+      <li><strong>When required by law</strong>, or to protect the safety and rights of you, other people or HealoDoc.</li>
+      <li><strong>With your consent</strong>, in any other case where you ask or agree for us to share it.</li>
+    </ul>
+
+    <h4 id="pp-7" tabindex="-1"><span class="num">7.</span>Appointment and Prescription Information</h4>
+    <p>When you book an appointment, we record the doctor, specialty, clinic branch, date, time and status (for example confirmed, completed or cancelled). Prescriptions are issued by your doctor after a consultation and saved in your account, where you can view and download them.</p>
+    <p>Consultations take place in person at a HealoDoc clinic branch. The doctor is responsible for the medical content of the notes and prescriptions they create.</p>
+
+    <h4 id="pp-8" tabindex="-1"><span class="num">8.</span>Cookies and Local Storage</h4>
+    <p>HealoDoc uses your browser's local storage to remember choices on this device, such as your light or dark theme, whether the theme toggle is shown in the top bar, your notification settings and your sidebar layout. We do not keep passwords or verification codes in your browser's storage. Cookies or similar technology may be used to keep you signed in and your session secure.</p>
+    <p>You can clear this stored information in your browser settings at any time. Some preferences will then reset, and you may need to sign in again.</p>
+
+    <h4 id="pp-9" tabindex="-1"><span class="num">9.</span>Data Retention</h4>
+    <p>We keep your information for as long as your account is active and as long as it is needed for the purposes described in this policy. Some medical records may need to be kept for longer where the law or medical record-keeping rules require it. When information is no longer needed, we delete or anonymise it.</p>
+    <p><span class="doc__placeholder">[Specific retention periods to be confirmed by HealoDoc]</span></p>
+
+    <h4 id="pp-10" tabindex="-1"><span class="num">10.</span>Your Rights and Account Deletion</h4>
+    <p>Depending on applicable law, you may ask to access the personal information we hold about you, or to correct information that is inaccurate. You can turn individual notification types on or off in <strong>Settings → Notifications</strong>.</p>
+    <p>You can request deletion of your account from <strong>Settings → Account &amp; Security → Delete Account</strong>. After deletion you will no longer be able to access your appointments, prescriptions or records through HealoDoc. Records that must be kept by law will be kept only for that purpose.</p>
+
+    <h4 id="pp-11" tabindex="-1"><span class="num">11.</span>Changes to This Policy</h4>
+    <p>We may update this Privacy Policy from time to time. When we make significant changes, we will let you know, for example by email or with a notice on the platform. The date of the current version is shown at the top of this policy.</p>
+
+    <h4 id="pp-12" tabindex="-1"><span class="num">12.</span>Contact Us About Privacy</h4>
+    <p>If you have questions about this policy or how your information is handled, please contact HealoDoc.</p>
+    <dl class="doc-contact">
+      <dt>Email</dt><dd>support@healodoc.example <span class="doc__placeholder">Placeholder</span></dd>
+      <dt>Phone</dt><dd>+880 1700-000000 <span class="doc__placeholder">Placeholder</span></dd>
+      <dt>Address</dt><dd>House 00, Road 00, Dhanmondi, Dhaka 1205 <span class="doc__placeholder">Placeholder</span></dd>
+    </dl>
+  </template>
+
+  <!-- ================= TERMS & CONDITIONS ================= -->
+  <template id="tpl-terms">
+    <p class="doc__lead">These Terms &amp; Conditions ("Terms") govern your use of HealoDoc. "We", "us" and "HealoDoc" refer to the platform and its operators; "you" refers to the patient using it.</p>
+
+    <nav class="doc-toc" aria-label="Contents">
+      <p class="doc-toc__title">Contents</p>
+      <ol>
+        <li><a href="#tc-1" data-jump>Acceptance of Terms</a></li>
+        <li><a href="#tc-2" data-jump>Account Registration</a></li>
+        <li><a href="#tc-3" data-jump>Patient Responsibilities</a></li>
+        <li><a href="#tc-4" data-jump>Doctor Information and Verification</a></li>
+        <li><a href="#tc-5" data-jump>Appointment Booking and Cancellation</a></li>
+        <li><a href="#tc-6" data-jump>Consultation Fees and Payments</a></li>
+        <li><a href="#tc-7" data-jump>Prescriptions and Medical Information</a></li>
+        <li><a href="#tc-8" data-jump>AI-Based Symptom Suggestions</a></li>
+        <li><a href="#tc-9" data-jump>Platform Limitations</a></li>
+        <li><a href="#tc-10" data-jump>Prohibited Activities</a></li>
+        <li><a href="#tc-11" data-jump>Account Suspension and Termination</a></li>
+        <li><a href="#tc-12" data-jump>Changes to Terms</a></li>
+        <li><a href="#tc-13" data-jump>Contact Information</a></li>
+      </ol>
+    </nav>
+
+    <h4 id="tc-1" tabindex="-1"><span class="num">1.</span>Acceptance of Terms</h4>
+    <p>By creating an account or using HealoDoc, you agree to these Terms and to our Privacy Policy. If you do not agree, please do not use the platform.</p>
+
+    <h4 id="tc-2" tabindex="-1"><span class="num">2.</span>Account Registration</h4>
+    <ul>
+      <li>Provide accurate, current and complete information when you register, and keep it up to date.</li>
+      <li>Keep your password confidential. You are responsible for activity that takes place under your account.</li>
+      <li>If you use HealoDoc on behalf of another person, such as a child or an older relative, you confirm that you are authorised to do so.</li>
+      <li>Minimum age to create an account: <span class="doc__placeholder">[to be confirmed by HealoDoc]</span></li>
+    </ul>
+
+    <h4 id="tc-3" tabindex="-1"><span class="num">3.</span>Patient Responsibilities</h4>
+    <ul>
+      <li>Give doctors accurate and complete information about your symptoms, medical history, medicines and allergies.</li>
+      <li>Arrive on time for appointments, or cancel in advance if you cannot attend.</li>
+      <li>Follow your doctor's advice and prescriptions, and ask them if anything is unclear.</li>
+      <li>Leave honest, respectful ratings and feedback.</li>
+      <li>Treat doctors, clinic staff and other users with respect.</li>
+    </ul>
+
+    <h4 id="tc-4" tabindex="-1"><span class="num">4.</span>Doctor Information and Verification</h4>
+    <p>Every doctor applies to join HealoDoc. A HealoDoc Doctor Admin checks the applicant's photo, BMDC registration number and other details before a Doctor account is created and the doctor is assigned to a clinic branch.</p>
+    <p>Doctors are responsible for the medical advice, diagnosis and treatment they provide, using their own professional judgement. Information on doctor profiles, such as specialty, experience and availability, is provided by the doctors and may change.</p>
+
+    <h4 id="tc-5" tabindex="-1"><span class="num">5.</span>Appointment Booking and Cancellation</h4>
+    <ul>
+      <li>Appointments depend on each doctor's availability. An appointment is booked only when it is shown as <em>Confirmed</em> in your account.</li>
+      <li>Consultations take place in person at the HealoDoc clinic branch shown on your booking. Please check the date, time and location before your visit.</li>
+      <li>You can manage or cancel your bookings from your account. If a doctor needs to reschedule, we will notify you.</li>
+      <li>Cancellation deadlines and conditions: <span class="doc__placeholder">[to be confirmed by HealoDoc]</span></li>
+    </ul>
+
+    <h4 id="tc-6" tabindex="-1"><span class="num">6.</span>Consultation Fees and Payments</h4>
+    <p>The consultation fee is shown on each doctor's profile and when you book. The fee is paid at the clinic on the day of your visit. Online payment may be offered in a future version of HealoDoc.</p>
+    <p>Refunds and fees for missed appointments: <span class="doc__placeholder">[to be confirmed by HealoDoc]</span></p>
+
+    <h4 id="tc-7" tabindex="-1"><span class="num">7.</span>Prescriptions and Medical Information</h4>
+    <ul>
+      <li>Prescriptions are issued by doctors after a consultation and made available in your account.</li>
+      <li>Follow your prescription as directed, and contact your doctor or a pharmacist if you have questions about it.</li>
+      <li>Do not alter a prescription or use one that was issued for someone else.</li>
+      <li>Medical information on HealoDoc supports your care. It does not replace direct advice from your doctor.</li>
+    </ul>
+
+    <h4 id="tc-8" tabindex="-1"><span class="num">8.</span>AI-Based Symptom Suggestions</h4>
+    <div class="doc-callout">
+      <svg class="ic ic--sm"><use href="#i-info"/></svg>
+      <p><strong>AI-generated symptom suggestions are not a medical diagnosis.</strong> They only suggest which type of specialist may be relevant, to help you choose a doctor.</p>
+    </div>
+    <p>Suggestions may be incomplete or inaccurate. They are not medical advice and do not replace a consultation with a qualified doctor. Only a doctor can diagnose you. Never ignore or delay professional medical advice because of a suggestion on HealoDoc.</p>
+    <p><strong>HealoDoc is not an emergency service.</strong> For severe or sudden symptoms, call 999 or go to the nearest hospital immediately.</p>
+
+    <h4 id="tc-9" tabindex="-1"><span class="num">9.</span>Platform Limitations</h4>
+    <p>We work to keep HealoDoc accurate and available, but we cannot promise that it will always be uninterrupted, error-free or available at a particular time. Doctor availability, schedules and clinic details may change. Video consultations are not currently offered.</p>
+    <p>Limitation of liability: <span class="doc__placeholder">[to be drafted and reviewed by a qualified legal advisor]</span></p>
+
+    <h4 id="tc-10" tabindex="-1"><span class="num">10.</span>Prohibited Activities</h4>
+    <p>When using HealoDoc, you agree not to:</p>
+    <ul>
+      <li>Provide false information or impersonate another person.</li>
+      <li>Book appointments you do not intend to attend, or misuse the booking system.</li>
+      <li>Post false, abusive or misleading ratings or feedback.</li>
+      <li>Behave abusively towards doctors, clinic staff or other users.</li>
+      <li>Try to access accounts, records or systems you are not authorised to access, or interfere with the platform's security.</li>
+      <li>Use the platform for any unlawful purpose.</li>
+    </ul>
+
+    <h4 id="tc-11" tabindex="-1"><span class="num">11.</span>Account Suspension and Termination</h4>
+    <p>We may suspend or close an account that breaks these Terms, is used fraudulently, or puts other users or the platform at risk. Where appropriate, we will tell you the reason.</p>
+    <p>You can delete your account at any time from <strong>Settings → Account &amp; Security → Delete Account</strong>. Some records may be kept after deletion where the law requires it, as described in the Privacy Policy.</p>
+
+    <h4 id="tc-12" tabindex="-1"><span class="num">12.</span>Changes to Terms</h4>
+    <p>We may update these Terms from time to time. When we make significant changes, we will let you know, for example by email or with a notice on the platform. Continuing to use HealoDoc after the changes take effect means you accept the updated Terms.</p>
+
+    <h4 id="tc-13" tabindex="-1"><span class="num">13.</span>Contact Information</h4>
+    <p>If you have questions about these Terms, please contact HealoDoc.</p>
+    <dl class="doc-contact">
+      <dt>Email</dt><dd>support@healodoc.example <span class="doc__placeholder">Placeholder</span></dd>
+      <dt>Phone</dt><dd>+880 1700-000000 <span class="doc__placeholder">Placeholder</span></dd>
+      <dt>Address</dt><dd>House 00, Road 00, Dhanmondi, Dhaka 1205 <span class="doc__placeholder">Placeholder</span></dd>
+      <dt>Hours</dt><dd>Saturday to Thursday, 9:00 AM to 8:00 PM <span class="doc__placeholder">Placeholder</span></dd>
+    </dl>
+  </template>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="settings.js"></script>
+</body>
+</html>
